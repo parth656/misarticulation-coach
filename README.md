@@ -1,5 +1,7 @@
 # Misarticulation Coach
 
+> **Status: early version, superseded by [speechh](https://github.com/parth656/speechh)** (the later NeuroSpeech Coach). Kept for reference; new work happens there.
+
 A local-first speech-practice application that compares the phonemes produced in a recording with the expected phoneme sequence for a target word. It aims to surface possible sound substitutions, omissions, and additions rather than relying only on speech-to-text.
 
 ## Why phoneme-level feedback?
@@ -47,17 +49,21 @@ Install the system speech tools required by the configured phonemizer, such as `
 
 ## Configuration
 
-Check the environment variables and configuration constants in the source before changing the recognizer or TTS backend. Keep the default path usable without API keys where possible, and never commit tokens or private audio.
+All optional, set as environment variables (see `.env.example`):
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PHONEME_BACKEND` | `allosaurus` | Phoneme recogniser; `wav2vec2` is an optional heavier backend (needs `transformers`, `torch`, huggingface.co access). |
+| `TTS_BACKEND` | `espeak` | Voice for "hear the correct pronunciation"; `piper` is optional. |
+| `ESPEAK_VOICE` | `en-us` | espeak-ng voice. |
+| `PIPER_VOICE`, `PIPER_VOICE_DIR` | `en_US-lessac-medium`, `./voices` | Piper voice model and folder. |
+| `OLLAMA_HOST`, `OLLAMA_MODEL` | `http://localhost:11434`, `mistral` | Local Ollama server used for the optional coaching tip; if it is not running, the app shows a message instead. |
+
+No API keys are needed. Practice history is stored in `data/history.db` (SQLite, created on first run, not committed).
 
 ## Testing and evaluation
 
-A useful evaluation set should contain:
-- Correct target pronunciations.
-- Known substitutions, omissions, and insertions.
-- Different recording devices and levels of background noise.
-- Repeated trials to estimate score stability.
-
-Report phoneme-level precision/recall or alignment accuracy on a documented dataset rather than treating a single score as a diagnosis.
+`python -m pytest tests` runs the alignment tests (`tests/test_align.py`, no audio or models needed). The score in `core/align.py` counts substitutions, omissions and inserted phonemes all as errors. There is no measured accuracy on real recordings, so treat the percentage as practice feedback only.
 
 ## Privacy and limitations
 
